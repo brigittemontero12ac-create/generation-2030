@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Génération 2030 — Présentation interactive du cahier des charges</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue: #378ADD; --blue-light: #E6F1FB; --blue-dark: #0C447C;
+  --teal: #1D9E75; --teal-light: #E1F5EE; --teal-dark: #085041;
+  --amber: #BA7517; --amber-light: #FAEEDA; --amber-dark: #633806;
+  --coral: #D85A30; --coral-light: #FAECE7; --coral-dark: #4A1B0C;
+  --green: #639922; --green-light: #EAF3DE; --green-dark: #27500A;
+  --gray: #888780; --gray-light: #F1EFE8;
+  --bg: #ffffff; --bg2: #f5f4f0; --bg3: #eeede8;
+  --text: #1a1a18; --text2: #5f5e5a; --text3: #888780;
+  --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+  --radius: 8px; --radius-lg: 12px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1a; --bg2: #252522; --bg3: #2e2e2b;
+    --text: #e8e6dc; --text2: #a09e96; --text3: #6e6d67;
+    --border: rgba(255,255,255,0.10); --border2: rgba(255,255,255,0.20);
+    --blue-light: #0c2d4a; --blue-dark: #89c0f0;
+    --teal-light: #072f22; --teal-dark: #6dd4ae;
+    --amber-light: #2e1e04; --amber-dark: #e8b870;
+    --coral-light: #2a120a; --coral-dark: #f09070;
+    --green-light: #152408; --green-dark: #9ecb5a;
+    --gray-light: #2a2a27;
+  }
+}
+body {
+  font-family: var(--font);
+  background: var(--bg3);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 0;
+}
+
+/* Header */
+.header {
+  background: var(--bg);
+  border-bottom: 0.5px solid var(--border);
+  padding: 1.25rem 2rem;
+  display: flex; align-items: center; gap: 16px;
+}
+.header-flag { font-size: 24px; }
+.header-titles { flex: 1; }
+.header-title { font-size: 20px; font-weight: 600; color: var(--text); }
+.header-sub { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.header-badge {
+  background: var(--blue); color: #fff;
+  padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 500;
+}
+
+/* Layout */
+.container { max-width: 880px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+/* Nav */
+.nav {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  background: var(--bg); border-radius: var(--radius-lg);
+  padding: .6rem; margin-bottom: 1.5rem;
+  border: 0.5px solid var(--border);
+}
+.nav-btn {
+  padding: 7px 16px; border-radius: var(--radius);
+  border: none; background: transparent;
+  color: var(--text2); font-size: 13px; cursor: pointer;
+  transition: all .15s; font-family: var(--font);
+}
+.nav-btn:hover { background: var(--bg2); color: var(--text); }
+.nav-btn.active { background: var(--blue); color: #fff; font-weight: 500; }
+
+.section { display: none; }
+.section.visible { display: block; }
+
+/* Cards */
+.card {
+  background: var(--bg); border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem;
+}
+.card-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.card-sub { font-size: 13px; color: var(--text2); line-height: 1.65; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+@media (max-width: 540px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* Levels */
+.levels-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+@media (max-width: 540px) { .levels-grid { grid-template-columns: 1fr; } }
+.level-card {
+  border-radius: var(--radius-lg); padding: 1rem;
+  border: 2px solid transparent; cursor: pointer; transition: all .2s;
+}
+.level-card:hover { transform: translateY(-2px); }
+.level-card.selected { border-color: currentColor; }
+.l1 { background: var(--teal-light); color: var(--teal-dark); }
+.l2 { background: var(--amber-light); color: var(--amber-dark); }
+.l3 { background: var(--coral-light); color: var(--coral-dark); }
+.level-badge {
+  display: inline-block; padding: 2px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 500; margin-bottom: 8px; color: #fff;
+}
+.l1 .level-badge { background: var(--teal); }
+.l2 .level-badge { background: var(--amber); }
+.l3 .level-badge { background: var(--coral); }
+.level-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.level-desc { font-size: 12px; opacity: .85; line-height: 1.5; }
+
+/* Axes */
+.axes-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem; }
+.axe-chip {
+  padding: 5px 12px; border-radius: 20px; font-size: 12px; cursor: pointer;
+  border: 0.5px solid var(--border2); background: var(--bg2);
+  color: var(--text2); transition: all .15s; user-select: none;
+}
+.axe-chip:hover { background: var(--bg); }
+.axe-chip.ax0.on { background: var(--blue-light); color: var(--blue-dark); border-color: var(--blue); }
+.axe-chip.ax1.on { background: var(--teal-light); color: var(--teal-dark); border-color: var(--teal); }
+.axe-chip.ax2.on { background: var(--green-light); color: var(--green-dark); border-color: var(--green); }
+.axe-chip.ax3.on { background: var(--amber-light); color: var(--amber-dark); border-color: var(--amber); }
+.axe-chip.ax4.on { background: var(--coral-light); color: var(--coral-dark); border-color: var(--coral); }
+
+.axe-group { margin-bottom: 1rem; }
+.axe-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px; border-radius: var(--radius);
+  margin-bottom: 8px; font-size: 14px; font-weight: 500;
+}
+.axe-header.ax0 { background: var(--blue-light); color: var(--blue-dark); }
+.axe-header.ax1 { background: var(--teal-light); color: var(--teal-dark); }
+.axe-header.ax2 { background: var(--green-light); color: var(--green-dark); }
+.axe-header.ax3 { background: var(--amber-light); color: var(--amber-dark); }
+.axe-header.ax4 { background: var(--coral-light); color: var(--coral-dark); }
+
+.item-row {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px;
+  border-radius: var(--radius); margin-bottom: 4px;
+  border: 0.5px solid var(--border); background: var(--bg);
+}
+.item-lv-badge {
+  flex-shrink: 0; padding: 2px 8px; border-radius: 10px;
+  font-size: 11px; font-weight: 500; margin-top: 2px; color: #fff;
+}
+.item-lv-badge.lv1 { background: var(--teal); }
+.item-lv-badge.lv2 { background: var(--amber); }
+.item-lv-badge.lv3 { background: var(--coral); }
+.item-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+.item-ex { font-size: 12px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+
+/* Passage */
+.passage-steps { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.5rem; }
+.passage-step {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 1rem; border-radius: var(--radius-lg);
+  border: 0.5px solid var(--border); background: var(--bg);
+}
+.step-num {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600; color: #fff;
+}
+.step-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.step-desc { font-size: 13px; color: var(--text2); line-height: 1.65; }
+
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 10px;
+  font-size: 11px; margin-right: 4px; margin-bottom: 4px;
+}
+.tag.req { background: var(--blue-light); color: var(--blue-dark); }
+.tag.cond { background: var(--amber-light); color: var(--amber-dark); }
+.tag.date { background: var(--coral-light); color: var(--coral-dark); }
+
+/* Timeline */
+.timeline { display: flex; margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 4px; }
+.tl-item { flex: 1; min-width: 80px; text-align: center; position: relative; padding-top: 4px; }
+.tl-dot { width: 12px; height: 12px; border-radius: 50%; margin: 0 auto 6px; }
+.tl-line {
+  position: absolute; top: 9px; left: 50%; right: -50%;
+  height: 2px; background: var(--border2);
+}
+.tl-item:last-child .tl-line { display: none; }
+.tl-label { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+/* Info box */
+.info-box {
+  background: var(--bg2); border-radius: var(--radius);
+  padding: .9rem 1rem; font-size: 13px; color: var(--text2); line-height: 1.65;
+  margin-bottom: 1rem; border-left: 3px solid var(--blue);
+}
+
+/* Pilotage */
+.pilotage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+@media (max-width: 540px) { .pilotage-grid { grid-template-columns: 1fr; } }
+.pil-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; }
+.pil-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--text3); margin-bottom: 6px; }
+.pil-val { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.5; }
+
+.divider { height: 0.5px; background: var(--border); margin: 1.5rem 0; }
+h3 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: .75rem; }
+
+/* Footer */
+.footer {
+  text-align: center; padding: 2rem;
+  font-size: 12px; color: var(--text3);
+  border-top: 0.5px solid var(--border);
+  background: var(--bg);
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-flag">🇫🇷</div>
+  <div class="header-titles">
+    <div class="header-title">Génération 2030</div>
+    <div class="header-sub">Ministère de l'Éducation Nationale, de l'Enseignement Supérieur et de la Recherche — Septembre 2025</div>
+  </div>
+  <div class="header-badge">Cahier des charges</div>
+</div>
+
+<div class="container">
+
+<div class="nav">
+  <button class="nav-btn active" onclick="show('intro', this)">Présentation</button>
+  <button class="nav-btn" onclick="show('axes', this)">5 axes</button>
+  <button class="nav-btn" onclick="show('niveaux', this)">Niveaux & critères</button>
+  <button class="nav-btn" onclick="show('passage', this)">Passage d'un niveau</button>
+  <button class="nav-btn" onclick="show('pilotage', this)">Pilotage</button>
+</div>
+
+<!-- INTRO -->
+<div class="section visible" id="s-intro">
+  <div class="card">
+    <div class="card-title">Génération 2030 — Présentation générale</div>
+    <div class="card-sub">Label du Ministère de l'Éducation Nationale visant une <strong>pratique physique augmentée</strong> dans les établissements scolaires, universitaires, médico-sociaux et agricoles, en perspective des <strong>Jeux olympiques et paralympiques d'hiver des Alpes françaises 2030</strong>. Il fait suite au label Génération 2024 et s'inscrit dans une démarche de sport plus variée, plus adaptée, plus régulière et plus accessible.</div>
+  </div>
+  <div class="grid2">
+    <div class="card" style="border-left:3px solid var(--teal)">
+      <div class="card-title" style="color:var(--teal-dark)">Continuité</div>
+      <div class="card-sub">Les labellisés Génération 2024 sont automatiquement labellisés Génération 2030 de niveau 1, sauf avis contraire de leur part.</div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--blue)">
+      <div class="card-title" style="color:var(--blue-dark)">Structures éligibles</div>
+      <div class="card-sub">Écoles, collèges, lycées, enseignement supérieur, ESMS, établissements agricoles, réseau AEFE (à l'étranger).</div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--amber)">
+      <div class="card-title" style="color:var(--amber-dark)">3 niveaux progressifs</div>
+      <div class="card-sub">De l'engagement initial (N1) à l'excellence (N3), avec des attendus progressifs sur 5 axes thématiques.</div>
+    </div>
+    <div class="card" style="border-left:3px solid var(--coral)">
+      <div class="card-title" style="color:var(--coral-dark)">Durée du label</div>
+      <div class="card-sub">Attribué jusqu'en 2030. Peut être retiré en cas de non-respect du cahier des charges ou sur demande.</div>
+    </div>
+  </div>
+  <div class="info-box">
+    Le label valorise une démarche sportive diversifiée, inclusive, éco-citoyenne, ancrée dans le projet d'établissement. Il peut s'articuler avec d'autres labels (Égalité filles-garçons, Édusanté, E3D, Euroscol…). <strong>Condition préalable</strong> : respect de l'effectivité des horaires d'EPS.
+  </div>
+</div>
+
+<!-- AXES -->
+<div class="section" id="s-axes">
+  <div class="info-box">Cliquez sur les axes pour les afficher ou masquer. Tous les niveaux sont affichés avec leur badge N1 / N2 / N3.</div>
+  <div class="axes-row" id="axes-chips">
+    <span class="axe-chip ax0 on" onclick="toggleAxe(0)">Axe 1 · Pratiques sportives</span>
+    <span class="axe-chip ax1 on" onclick="toggleAxe(1)">Axe 2 · Événements sportifs</span>
+    <span class="axe-chip ax2 on" onclick="toggleAxe(2)">Axe 3 · Lieux de pratique</span>
+    <span class="axe-chip ax3 on" onclick="toggleAxe(3)">Axe 4 · Sport & santé</span>
+    <span class="axe-chip ax4 on" onclick="toggleAxe(4)">Axe 5 · Sportifs de haut niveau</span>
+  </div>
+  <div id="items-list"></div>
+</div>
+
+<!-- NIVEAUX -->
+<div class="section" id="s-niveaux">
+  <div class="levels-grid">
+    <div class="level-card l1 selected" id="lc1" onclick="selectLevel(1)">
+      <div class="level-badge">Niveau 1</div>
+      <div class="level-name">Engagement initial</div>
+      <div class="level-desc">Sensibilisation, premières actions structurantes. Accessibles à tous dès l'entrée dans la démarche.</div>
+    </div>
+    <div class="level-card l2" id="lc2" onclick="selectLevel(2)">
+      <div class="level-badge">Niveau 2</div>
+      <div class="level-name">Développement</div>
+      <div class="level-desc">Actions approfondies, partenariats établis, pratiques diversifiées. Maturité progressive du projet.</div>
+    </div>
+    <div class="level-card l3" id="lc3" onclick="selectLevel(3)">
+      <div class="level-badge">Niveau 3</div>
+      <div class="level-name">Excellence</div>
+      <div class="level-desc">Projets structurants, rayonnement, innovation pédagogique. Commission nationale requise.</div>
+    </div>
+  </div>
+  <div id="level-detail"></div>
+</div>
+
+<!-- PASSAGE -->
+<div class="section" id="s-passage">
+  <h3>Modalités de passage d'un niveau à l'autre</h3>
+  <div class="passage-steps">
+    <div class="passage-step">
+      <div class="step-num" style="background:var(--teal)">1</div>
+      <div>
+        <div class="step-title">Auto-évaluation du degré d'engagement</div>
+        <div class="step-desc">L'équipe éducative évalue la maturité de son projet au regard des 5 axes et des items de chaque niveau. Il n'est pas requis de couvrir tous les items : le niveau est attribué selon le degré d'engagement global et la cohérence du projet.</div>
+      </div>
+    </div>
+    <div class="passage-step">
+      <div class="step-num" style="background:var(--blue)">2</div>
+      <div>
+        <div class="step-title">Constitution du dossier de candidature</div>
+        <div class="step-desc">Dépôt via la plateforme <strong>Démarches simplifiées</strong> auprès du rectorat. Le dossier met en évidence les projets pédagogiques et innovations, en lien avec le projet d'école ou d'établissement.</div>
+        <div style="margin-top:8px">
+          <span class="tag req">Adhésion des équipes éducatives</span>
+          <span class="tag req">Implication des familles & élèves</span>
+          <span class="tag req">Respect des horaires EPS</span>
+          <span class="tag cond">Lien avec collectivités territoriales</span>
+          <span class="tag cond">Partenariats sportifs locaux</span>
+        </div>
+      </div>
+    </div>
+    <div class="passage-step">
+      <div class="step-num" style="background:var(--amber)">3</div>
+      <div>
+        <div class="step-title">Instruction par la commission académique (N1 & N2)</div>
+        <div class="step-desc">La commission territoriale de labellisation, placée sous l'autorité du recteur, instruit les dossiers et délivre les labels de niveaux 1 et 2 selon le calendrier communiqué par chaque rectorat.</div>
+      </div>
+    </div>
+    <div class="passage-step">
+      <div class="step-num" style="background:var(--coral)">4</div>
+      <div>
+        <div class="step-title">Commission nationale pour le Niveau 3</div>
+        <div class="step-desc">Les candidatures N3 nécessitent un avis académique <strong>ET</strong> une validation nationale. Les dossiers sont transmis par les comités locaux à la DGESCO avant le 30 avril.</div>
+        <div style="margin-top:8px">
+          <span class="tag date">Dépôt : avant le 1er avril</span>
+          <span class="tag date">Transmission DGESCO : avant le 30 avril</span>
+          <span class="tag date">Décision nationale : avant le 31 mai</span>
+        </div>
+      </div>
+    </div>
+    <div class="passage-step">
+      <div class="step-num" style="background:var(--green)">5</div>
+      <div>
+        <div class="step-title">Évaluation annuelle et suivi</div>
+        <div class="step-desc">Chaque année, les équipes renseignent des indicateurs quantitatifs et qualitatifs sur les 5 axes. Le label peut être retiré en cas de non-respect. Une évaluation académique des bénéfices éducatifs sera réalisée avant 2030.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <h3>Calendrier annuel type</h3>
+  <div class="timeline">
+    <div class="tl-item"><div class="tl-dot" style="background:var(--teal)"></div><div class="tl-line"></div><div class="tl-label">Septembre<br>Rentrée &amp; JNSS</div></div>
+    <div class="tl-item"><div class="tl-dot" style="background:var(--blue)"></div><div class="tl-line"></div><div class="tl-label">Printemps<br>SOP</div></div>
+    <div class="tl-item"><div class="tl-dot" style="background:var(--coral)"></div><div class="tl-line"></div><div class="tl-label">1er avril<br>Dépôt N3</div></div>
+    <div class="tl-item"><div class="tl-dot" style="background:var(--amber)"></div><div class="tl-line"></div><div class="tl-label">30 avril<br>Transmission DGESCO</div></div>
+    <div class="tl-item"><div class="tl-dot" style="background:var(--green)"></div><div class="tl-line"></div><div class="tl-label">31 mai<br>Décision nationale</div></div>
+    <div class="tl-item"><div class="tl-dot" style="background:var(--gray)"></div><div class="tl-label">23 juin<br>Journée olympique</div></div>
+  </div>
+
+  <div class="info-box" style="border-color:var(--amber)">
+    <strong>Condition préalable à toute labellisation :</strong> respect de l'effectivité des horaires d'EPS et, pour le 1er degré, mise en œuvre effective des 30 minutes d'activité physique quotidienne (30 APQ).
+  </div>
+</div>
+
+<!-- PILOTAGE -->
+<div class="section" id="s-pilotage">
+  <h3>Pilotage académique</h3>
+  <div class="pilotage-grid">
+    <div class="pil-card"><div class="pil-label">Autorité</div><div class="pil-val">Recteur d'académie</div></div>
+    <div class="pil-card"><div class="pil-label">Commission</div><div class="pil-val">Comité de région académique sport éducation</div></div>
+    <div class="pil-card"><div class="pil-label">Référents nommés</div><div class="pil-val">Référent Génération 2030 par académie (et ESRI)</div></div>
+    <div class="pil-card"><div class="pil-label">Labels délivrés</div><div class="pil-val">Niveaux 1 et 2 — avis sur N3</div></div>
+  </div>
+  <div class="info-box">La commission intègre : Drajes, SDJES, représentants des rectorats et DSDEN, chefs d'établissement, DRAAF, ARS, collectivités territoriales, CROS, CPSF, Usep, UNSS, Ugsel, FFSU, FFCU, associations de parents.</div>
+
+  <div class="divider"></div>
+  <h3>Pilotage national</h3>
+  <div class="card">
+    <div class="card-title">Comité de pilotage Génération 2030</div>
+    <div class="card-sub">Réunit la DGESCO, la DGESIP, la Direction des sports, la Délcom, les corps d'inspection, le mouvement olympique et paralympique, les fédérations scolaires et universitaires, et le COJOPH Alpes françaises 2030.</div>
+  </div>
+
+  <div class="divider"></div>
+  <h3>Avantages du label</h3>
+  <div class="grid2">
+    <div class="card" style="border-left:3px solid var(--blue)"><div class="card-title" style="color:var(--blue-dark)">Billetterie prioritaire</div><div class="card-sub">Accès en priorité à une billetterie populaire pour les grands événements sportifs jusqu'en 2030.</div></div>
+    <div class="card" style="border-left:3px solid var(--teal)"><div class="card-title" style="color:var(--teal-dark)">Kit graphique officiel</div><div class="card-sub">Mise à disposition d'un kit graphique Génération 2030 pour la promotion du label.</div></div>
+    <div class="card" style="border-left:3px solid var(--green)"><div class="card-title" style="color:var(--green-dark)">Reconnaissance locale</div><div class="card-sub">Communication aux partenaires locaux (collectivités, mouvement sportif, acteurs économiques).</div></div>
+    <div class="card" style="border-left:3px solid var(--amber)"><div class="card-title" style="color:var(--amber-dark)">Ressources pédagogiques</div><div class="card-sub">Accès à des ressources Eduscol, Canopé, CNOSF, INSEP, et outils numériques dédiés.</div></div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  Génération 2030 — Cahier des charges · Ministère de l'Éducation Nationale · Septembre 2025<br>
+  Document interactif généré pour faciliter la prise en main du label
+</div>
+
+<script>
+const AXES = [
+  { name: "Développer les pratiques sportives pour tous", cls: "ax0" },
+  { name: "Construire une culture via les événements sportifs", cls: "ax1" },
+  { name: "S'ouvrir en diversifiant les lieux de pratique", cls: "ax2" },
+  { name: "Éducation par le sport et promotion de la santé", cls: "ax3" },
+  { name: "Accompagner les sportifs de haut niveau", cls: "ax4" }
+];
+const ITEMS = [
+  { axe:0, lv:1, text:"Informer les familles sur l'offre sportive territoriale des clubs", ex:"Valoriser les clubs locaux, en particulier parasport, lors de la réunion de rentrée. Informer des modalités du pass sport." },
+  { axe:0, lv:1, text:"Favoriser les passerelles entre l'école et les clubs sportifs locaux", ex:"Partenariats dans le cadre du PeDT, du plan mercredi ou de l'école ouverte." },
+  { axe:0, lv:2, text:"Créer ou dynamiser l'association sportive scolaire (Usep, UNSS, Ugsel…)", ex:"Participer aux programmes et rencontres proposés par les fédérations scolaires." },
+  { axe:0, lv:2, text:"Organiser des pratiques partagées avec des élèves en situation de handicap", ex:"Constituer des équipes mixtes lors de rencontres de sport partagé (IME, ULIS, SEGPA…)." },
+  { axe:0, lv:3, text:"Mettre en place une section sportive scolaire (SSS) en partenariat avec un club", ex:"Voir circulaire du 15/12/2023. Permet une pratique supplémentaire adossée à un partenariat établissement-club." },
+  { axe:0, lv:3, text:"Faire intervenir un sportif de haut niveau dans l'établissement", ex:"Organiser un événement moteur pour créer une dynamique et médiatiser l'opération." },
+  { axe:1, lv:1, text:"Participer aux temps forts annuels obligatoires", ex:"JNSS (septembre), Semaine olympique et paralympique (SOP), Journée olympique (23 juin), Journée paralympique." },
+  { axe:1, lv:1, text:"Concevoir et déposer un projet dans le cadre de la SOP", ex:"Renseigner l'action sur la plateforme dédiée (avec ou sans partenaire)." },
+  { axe:1, lv:2, text:"Assister à un événement sportif national ou parasportif en tant que spectateur éclairé", ex:"Match d'une équipe locale en championnat national ou rencontre parasportive de proximité." },
+  { axe:1, lv:2, text:"S'appuyer sur un grand événement pour construire des séquences pédagogiques", ex:"Utiliser l'actualité sportive comme support pédagogique ou éducatif en classe." },
+  { axe:1, lv:3, text:"Organiser une sortie scolaire lors d'un événement sportif national ou international", ex:"Inscrire dans un projet interdisciplinaire (sport féminin, sport adapté, etc.)." },
+  { axe:1, lv:3, text:"Concevoir un projet pédagogique à dimension sportive internationale", ex:"Mobilité ou échange avec support e-Twinning, Erasmus ou programmes franco-allemands (OFAJ)." },
+  { axe:2, lv:1, text:"Recenser les espaces possibles de pratique dans l'environnement proche", ex:"Envisager les espaces extérieurs (urbains, naturels) pour diversifier les pratiques." },
+  { axe:2, lv:1, text:"Promouvoir les gestes écoresponsables dans l'organisation des événements sportifs", ex:"Mobilités actives, opération 0 déchet, sensibilisation aux éco-gestes." },
+  { axe:2, lv:2, text:"Optimiser l'occupation des installations avec la collectivité propriétaire", ex:"Convention tripartite avec une association sportive et la collectivité pour utilisation hors temps scolaire." },
+  { axe:2, lv:2, text:"Sensibiliser les élèves à l'utilisation respectueuse des espaces partagés", ex:"Bonnes pratiques dans les espaces ouverts et naturels." },
+  { axe:2, lv:3, text:"Organiser des événements en espaces naturels en lien avec le label E3D", ex:"Course avec ramassage de déchets (plogging) regroupant élèves et familles." },
+  { axe:2, lv:3, text:"Aménager la cour ou l'espace sportif pour le rendre actif, non genré et végétalisé", ex:"S'inspirer des propositions Paris 2024, en prenant en compte l'accessibilité." },
+  { axe:3, lv:1, text:"Mettre en place effectivement les heures d'EPS et les 30 APQ (1er degré)", ex:"Cf. ressources Eduscol. Condition préalable à toute labellisation." },
+  { axe:3, lv:1, text:"Favoriser l'apprentissage de l'aisance aquatique et du savoir nager", ex:"Saisir l'attestation ASNS dans le LSU, organiser des classes bleues." },
+  { axe:3, lv:2, text:"Organiser des jeux sportifs favorisant les compétences psycho-sociales (CPS)", ex:"Situations de jeux coopératifs, rencontres interclasses." },
+  { axe:3, lv:2, text:"Organiser l'obtention de l'attestation Savoir Rouler à Vélo", ex:"Se rapprocher des associations développant ce programme." },
+  { axe:3, lv:3, text:"Développer une culture et une éthique sportive dans les enseignements", ex:"Supports liés au sport en classe, exposition Histoire, sport et citoyenneté." },
+  { axe:3, lv:3, text:"Encourager et valoriser les mobilités actives domicile-école", ex:"Informer les familles sur les bénéfices physiques et environnementaux des mobilités actives." },
+  { axe:4, lv:1, text:"Faciliter les aménagements ponctuels de scolarité pour les compétitions", ex:"Répondre aux besoins ponctuels des élèves sportifs compte tenu des contraintes compétitives." },
+  { axe:4, lv:2, text:"Optimiser l'emploi du temps pour concilier scolarité et pratique sportive", ex:"Positionner les séances d'EPS pour répartir les charges de sollicitations physiques." },
+  { axe:4, lv:2, text:"Mobiliser les élèves SHN pour mettre en valeur leurs compétences auprès des pairs", ex:"Organiser une journée des talents dans l'établissement." },
+  { axe:4, lv:3, text:"Accompagner les sportifs listés (SHN) avec aménagements approfondis", ex:"Aménager l'emploi du temps, accompagner l'acquisition des savoirs fondamentaux." },
+  { axe:4, lv:3, text:"Mettre en place un parrainage avec d'anciens élèves SHN", ex:"Conserver un lien avec les anciens SHN pour faire profiter les nouveaux entrants de leur expérience." }
+];
+const LEVEL_DETAILS = {
+  1: {
+    title: "Niveau 1 — Engagement initial",
+    color: "var(--teal)",
+    desc: "Le niveau 1 est automatiquement attribué aux établissements déjà labellisés Génération 2024. Pour les autres, il constitue le premier pas dans la démarche, centré sur la sensibilisation et les actions les plus accessibles. Il est instruit par la commission académique.",
+    items: [
+      "Informer les familles sur l'offre sportive locale (clubs, pass sport)",
+      "Participer aux 3 temps forts annuels (JNSS, SOP, Journée olympique)",
+      "Recenser les espaces de pratique disponibles à proximité",
+      "Mettre en place les heures d'EPS et les 30 APQ (1er degré)",
+      "Favoriser le savoir nager (attestation ASNS dans le LSU)",
+      "Faciliter les aménagements ponctuels pour les élèves sportifs"
+    ],
+    condition: "Déposer un dossier via la plateforme Démarches simplifiées auprès du rectorat. Calendrier fixé par chaque académie."
+  },
+  2: {
+    title: "Niveau 2 — Développement",
+    color: "var(--amber)",
+    desc: "Le niveau 2 suppose une maturité accrue du projet : partenariats formalisés, pratiques diversifiées, inclusion structurée. Il est également instruit par la commission académique selon le calendrier du rectorat.",
+    items: [
+      "Dynamiser l'association sportive scolaire (UNSS, Usep, Ugsel…)",
+      "Organiser des pratiques partagées avec des élèves en situation de handicap",
+      "Assister à des événements sportifs et construire des séquences pédagogiques",
+      "Conventionner avec collectivités et clubs pour partager les installations",
+      "Organiser des jeux CPS et l'attestation Savoir Rouler à Vélo",
+      "Optimiser l'emploi du temps pour les SHN et valoriser leurs compétences"
+    ],
+    condition: "Dossier déposé selon le calendrier académique. Le degré d'engagement et la cohérence du projet sont évalués par la commission territoriale."
+  },
+  3: {
+    title: "Niveau 3 — Excellence",
+    color: "var(--coral)",
+    desc: "Le niveau 3 distingue les établissements portant des projets structurants, innovants, à fort rayonnement. Il nécessite l'avis de la commission académique ET la validation d'une commission nationale.",
+    items: [
+      "Mettre en place une section sportive scolaire (SSS/SSEA) avec un club partenaire",
+      "Faire intervenir un sportif de haut niveau dans l'établissement",
+      "Organiser des sorties lors d'événements sportifs à envergure nationale ou internationale",
+      "Concevoir des projets pédagogiques à dimension internationale (Erasmus, OFAJ)",
+      "Organiser des événements E3D en espaces naturels (plogging, courses…)",
+      "Aménager les espaces sportifs (cour active, végétalisée, non genrée)",
+      "Développer culture et éthique sportive dans les enseignements",
+      "Accompagner pleinement les SHN avec parrainage et aménagements"
+    ],
+    condition: "Dépôt avant le 1er avril. Transmission par les comités locaux à la DGESCO avant le 30 avril. Décision de la commission nationale avant le 31 mai. Information des établissements avant la fin de l'année scolaire."
+  }
+};
+
+let activeAxes = [0,1,2,3,4];
+let currentLevel = 1;
+
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('visible');
+  btn.classList.add('active');
+  if (id === 'axes') renderItems();
+  if (id === 'niveaux') renderLevel(currentLevel);
+}
+
+function toggleAxe(i) {
+  const chips = document.querySelectorAll('.axe-chip');
+  if (activeAxes.includes(i)) {
+    if (activeAxes.length === 1) return;
+    activeAxes = activeAxes.filter(a => a !== i);
+    chips[i].classList.remove('on');
+  } else {
+    activeAxes.push(i);
+    chips[i].classList.add('on');
+  }
+  renderItems();
+}
+
+function renderItems() {
+  const container = document.getElementById('items-list');
+  container.innerHTML = '';
+  activeAxes.slice().sort().forEach(ai => {
+    const group = document.createElement('div');
+    group.className = 'axe-group';
+    group.innerHTML = `<div class="axe-header ax${ai}">Axe ${ai+1} — ${AXES[ai].name}</div>`;
+    ITEMS.filter(it => it.axe === ai).forEach(it => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `<span class="item-lv-badge lv${it.lv}">N${it.lv}</span><div><div class="item-text">${it.text}</div><div class="item-ex">${it.ex}</div></div>`;
+      group.appendChild(row);
+    });
+    container.appendChild(group);
+  });
+}
+
+function selectLevel(n) {
+  currentLevel = n;
+  [1,2,3].forEach(i => document.getElementById('lc'+i).classList.remove('selected'));
+  document.getElementById('lc'+n).classList.add('selected');
+  renderLevel(n);
+}
+
+function renderLevel(n) {
+  const d = LEVEL_DETAILS[n];
+  const itemsHtml = d.items.map(it =>
+    `<div class="item-row" style="margin-bottom:6px"><div class="item-text">${it}</div></div>`
+  ).join('');
+  document.getElementById('level-detail').innerHTML = `
+    <div class="card" style="border-left:3px solid ${d.color}">
+      <div class="card-title">${d.title}</div>
+      <div class="card-sub" style="margin-bottom:12px">${d.desc}</div>
+      <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px">Actions représentatives attendues</div>
+      ${itemsHtml}
+      <div class="info-box" style="margin-top:12px;border-color:${d.color}"><strong>Procédure :</strong> ${d.condition}</div>
+    </div>`;
+}
+
+renderItems();
+renderLevel(1);
+</script>
+</body>
+</html>
